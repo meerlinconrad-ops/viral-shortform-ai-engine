@@ -1,0 +1,11 @@
+{
+  "beat_visuals": [
+    {"beat_id": "b1_hook", "overlay_short": "20 € ZU VIEL?"},
+    {"beat_id": "b2_setup", "overlay_short": "1.000 €+ / JAHR"},
+    {"beat_id": "b3_twist", "overlay_short": "US-CLOUD-DATEN"},
+    {"beat_id": "b4_rehook", "overlay_short": "0 € LOKALE KI"},
+    {"beat_id": "b5_proof", "overlay_short": "0 € PRO KOPF"},
+    {"beat_id": "b6_share", "overlay_short": "5 ABOS STOPPEN"},
+    {"beat_id": "b7_cta", "overlay_short": "WIE VIEL ZAHLST DU?"}
+  ]
+}

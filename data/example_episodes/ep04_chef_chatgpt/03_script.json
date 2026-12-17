@@ -1,0 +1,68 @@
+{
+  "total_words": 71,
+  "beats": [
+    {
+      "id": "b1_hook",
+      "role": "STREIT-THESE",
+      "text": "Dein Chef nutzt heimlich ChatGPT, aber dir verbietet er es.",
+      "chunks": [
+        ["Dein Chef nutzt heimlich", "heimlich"],
+        ["ChatGPT — dir verbietet er es.", "verbietet"]
+      ]
+    },
+    {
+      "id": "b2_setup",
+      "role": "ALLTAG",
+      "text": "Offiziell heißt es im Büro strengstens verboten wegen Datenschutz.",
+      "chunks": [
+        ["Offiziell im Büro", "Offiziell"],
+        ["strengstens verboten.", "verboten"]
+      ]
+    },
+    {
+      "id": "b3_twist",
+      "role": "REALITÄT",
+      "text": "In Wahrheit tippen abends alle am Privathandy trotzdem Kundenmails rein.",
+      "chunks": [
+        ["Abends tippen alle", "alle"],
+        ["am Privathandy trotzdem rein.", "Privathandy"]
+      ]
+    },
+    {
+      "id": "b4_rehook",
+      "role": "ACHTUNG",
+      "text": "Genau dieses Verbot macht das Datenleck zehnmal gefährlicher.",
+      "chunks": [
+        ["Genau dieses Verbot", "Verbot"],
+        ["macht es 10× gefährlicher.", "10×"]
+      ]
+    },
+    {
+      "id": "b5_solution",
+      "role": "LÖSUNG",
+      "text": "Eine eigene Firmen-KI auf deutschem Server gibt allen die gleiche Power ohne Risiko.",
+      "chunks": [
+        ["Eigene Firmen-KI auf", "Firmen-KI"],
+        ["deutschem Server — 0 Risiko.", "0 Risiko"]
+      ]
+    },
+    {
+      "id": "b6_share",
+      "role": "WEITERLEITEN",
+      "text": "Schick das dem Kollegen, der ChatGPT gerade unter dem Tisch nutzt.",
+      "chunks": [
+        ["Schick das dem Kollegen", "Kollegen"],
+        ["mit ChatGPT unterm Tisch.", "unterm Tisch"]
+      ]
+    },
+    {
+      "id": "b7_cta",
+      "role": "UMFRAGE",
+      "text": "Ist KI bei euch erlaubt oder verboten? Schreib es unten rein!",
+      "chunks": [
+        ["Erlaubt oder verboten?", "verboten"],
+        ["Schreib es unten rein.", "unten rein"]
+      ]
+    }
+  ]
+}

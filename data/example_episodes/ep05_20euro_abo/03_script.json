@@ -1,0 +1,68 @@
+{
+  "total_words": 70,
+  "beats": [
+    {
+      "id": "b1_hook",
+      "role": "ABO-FALLE",
+      "text": "Zwanzig Euro im Monat für ChatGPT? Zweitausendsechsundzwanzig zahlst du zu viel.",
+      "chunks": [
+        ["20 € für ChatGPT?", "20 €"],
+        ["2026 zahlst du zu viel.", "zu viel"]
+      ]
+    },
+    {
+      "id": "b2_setup",
+      "role": "RECHNUNG",
+      "text": "Bei fünf Mitarbeitern sind das über tausend Euro im Jahr nur für ein Chat-Fenster.",
+      "chunks": [
+        ["5 Mitarbeiter =", "5 Mitarbeiter"],
+        ["über 1.000 € im Jahr.", "1.000 €"]
+      ]
+    },
+    {
+      "id": "b3_twist",
+      "role": "REALITÄT",
+      "text": "Und jede Kundenanfrage landet dabei auf US-Servern.",
+      "chunks": [
+        ["Jede Kundenanfrage", "Kundenanfrage"],
+        ["landet in den USA.", "USA"]
+      ]
+    },
+    {
+      "id": "b4_rehook",
+      "role": "DER WECHSEL",
+      "text": "Dabei laufen offene KI-Modelle heute für null Euro direkt auf deinem eigenen Server.",
+      "chunks": [
+        ["Offene KI-Modelle", "Offene KI"],
+        ["für 0 € lokal.", "0 € lokal"]
+      ]
+    },
+    {
+      "id": "b5_proof",
+      "role": "FAKT",
+      "text": "Gleiche Qualität für E-Mails, Angebote und Belege — aber null Abo-Kosten pro Kopf.",
+      "chunks": [
+        ["E-Mails, Angebote, Belege —", "Angebote"],
+        ["0 € Abo pro Kopf.", "0 € Abo"]
+      ]
+    },
+    {
+      "id": "b6_share",
+      "role": "WEITERLEITEN",
+      "text": "Schick das dem, der bei euch jeden Monat fünf KI-Abos bezahlt.",
+      "chunks": [
+        ["Schick das dem,", "Schick das"],
+        ["der 5 KI-Abos zahlt.", "5 KI-Abos"]
+      ]
+    },
+    {
+      "id": "b7_cta",
+      "role": "UMFRAGE",
+      "text": "Wie viel zahlst du aktuell im Monat für KI-Tools? Schreib die Zahl unten rein!",
+      "chunks": [
+        ["Wie viel zahlst du für KI?", "zahlst du"],
+        ["Schreib die Zahl unten rein.", "Zahl"]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "beat_visuals": [
+    {"beat_id": "b1_hook", "overlay_short": "HEIMLICH CHATGPT?"},
+    {"beat_id": "b2_setup", "overlay_short": "OFFIZIELL VERBOTEN"},
+    {"beat_id": "b3_twist", "overlay_short": "PRIVATHANDY-REALITÄT"},
+    {"beat_id": "b4_rehook", "overlay_short": "10× GRÖSSERES LEAK"},
+    {"beat_id": "b5_solution", "overlay_short": "DEUTSCHER SERVER"},
+    {"beat_id": "b6_share", "overlay_short": "UNTERM TISCH"},
+    {"beat_id": "b7_cta", "overlay_short": "ERLAUBT ODER VERBOTEN?"}
+  ]
+}
