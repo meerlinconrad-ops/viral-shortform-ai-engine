@@ -6,7 +6,7 @@ Willkommen! Dieses Repository enthält das **komplette, produktive Short-Form-AI
 1. **Lies zuerst die Daten & Geheimnisse:**
    - `docs/LEARNINGS-AND-RETENTION-SECRETS.md` — echte Sekunde-für-Sekunde-Retention-Kurven, 200er-Pool-Breakout-Mathematik, Anti-Shadowban-Regeln & OmniVoice-Tuning.
    - `docs/PIPELINE-ARCHITECTURE.md` — die 7 spezialisierten Agenten inkl. **Breite-Masse-Filter** & **zynischem Anti-Einheitsbrei-Kritiker-Gate (≥ 9,0/10)**.
-   - `data/viral_intelligence_export.json` & `data/viral_intelligence.db` — **144 live analysierte Viral-Outlier-Videos** (mit `outlier_score`, `hook_type`, `hook_visual`, `pacing_sec`, `colors`, `typo_style`, `share_trigger`, `spoken_hook_0_3s`, `save_trigger`, `comment_bait`, `mass_appeal_score`).
+   - `data/viral_intelligence_export.json` & `data/viral_intelligence.db` — **244 live analysierte Viral-Outlier-Videos** (mit `outlier_score`, `hook_type`, `hook_visual`, `pacing_sec`, `colors`, `typo_style`, `share_trigger`, `spoken_hook_0_3s`, `save_trigger`, `comment_bait`, `mass_appeal_score`).
    - `data/account_profiles/` — **19 tiefe Qwen-4-Kanalanalysen** (u. a. `Kopfschalter.md`, `herr_tech.md`, `AlexHormozi.md`, `Fireship.md`, `DanKoeTalks.md`, `niklasvolland.md`).
 2. **Wenn Dennis sein eigenes System nachbauen will:**
    - Passe `scripts/reference_channels.txt` (40 Kanäle) und `TREND_QUERIES` (18 Suchanfragen) in `scripts/viral_radar_engine.py` auf Dennis' Nische an.

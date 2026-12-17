@@ -1,7 +1,7 @@
 # Viral Short-Form AI Engine (24/7 Local Outlier Radar + 7-Agent Factory + Self-Improvement)
 
 > **Komplettes Open-Knowledge-Repo** — erstellt von Merlin Conrad für Dennis (`@kopfschalter`) & Claude Code.  
-> **Stand:** 17.12.2026 · **144 analysierte Viral-Outlier-Videos** · **19 tiefe Kanalprofile** · **40 kuratierte Referenz-Kanäle** · **0 € Cloud-Token-Kosten** (lokales Qwen 4 / Ollama).
+> **Stand:** 17.12.2026 · **244 analysierte Viral-Outlier-Videos** · **19 tiefe Kanalprofile** · **40 kuratierte Referenz-Kanäle** · **0 € Cloud-Token-Kosten** (lokales Qwen 4 / Ollama).
 
 ## Was in diesem Repo steckt
 
@@ -14,7 +14,7 @@
 | **[`scripts/qa_video_critic.py`](scripts/qa_video_critic.py)** | Deterministische Audio-Tail-/LUFS-Prüfung + Qwen-4 Frame-für-Frame Contact-Sheet-QA |
 | **[`scripts/self_improve_loop.py`](scripts/self_improve_loop.py)** | Auswertung von `metrics_log.csv` + `*.qa.md` + `learnings.md` → automatisches Briefing fürs nächste Video |
 | **[`remotion/`](remotion/)** | Produktive Remotion 9:16 Templates (`ConradKiAutoV8.tsx`, `ConradKiV7KiRoi.tsx`, `ConradKiV6Bussgeld.tsx`) |
-| **[`data/viral_intelligence.db`](data/viral_intelligence.db)** | Komplette SQLite-Datenbank (**144 Videos**) + [`viral_intelligence_export.json`](data/viral_intelligence_export.json) & [`.csv`](data/viral_intelligence_export.csv) |
+| **[`data/viral_intelligence.db`](data/viral_intelligence.db)** | Komplette SQLite-Datenbank (**244 Videos**) + [`viral_intelligence_export.json`](data/viral_intelligence_export.json) & [`.csv`](data/viral_intelligence_export.csv) |
 | **[`data/account_profiles/`](data/account_profiles/)** | **19 tiefe Qwen-4-Kanalanalysen** (Kopfschalter, Herr Tech, Alex Hormozi, Fireship, Dan Koe, Niklas Volland u. v. m.) |
 | **[`docs/`](docs/)** | Komplette Architektur, Retention-Diagnosen, Sekunde-für-Sekunde-Learnings, Style-Guide & Q1-Roadmap |
 

@@ -69,7 +69,13 @@ out_json = root / "src" / "data" / "auto_v8_active.json"
 
 device = "mps" if torch.backends.mps.is_available() else "cpu"
 model = OmniVoice.from_pretrained("k2-fsa/OmniVoice", device_map=device, dtype=torch.float32, local_files_only=True)
-vp = model.create_voice_clone_prompt(ref_audio=str(ref_wav), ref_text=ref_txt)
+vp = model.create_voice_clone_prompt(ref_audio=str(REF_WAV), ref_text=ref_txt)
+
+try:
+    from faster_whisper import WhisperModel
+    w_model = WhisperModel("small", device="cpu", compute_type="int8")
+except Exception:
+    w_model = None
 
 FPS = 30
 concat_parts = []
@@ -81,9 +87,10 @@ for idx, b in enumerate(beats):
     bid = b.get("id", f"b{idx+1}")
     text = b.get("text", "").strip()
     is_edge = idx == 0 or idx == len(beats) - 1
-    speed = 0.94 if idx == len(beats) - 1 else (1.06 if idx == 0 else 1.00)
+    speed = 0.96 if idx == len(beats) - 1 else (1.06 if idx == 0 else 1.00)
     steps = 40 if is_edge else 36
-    pause = 0.75 if idx == len(beats) - 1 else 0.12
+    # Fix #5: nahtloser Replay-Loop (0.05s am Ende statt 0.75s Stille!)
+    pause = 0.05 if idx == len(beats) - 1 else 0.10
 
     audio_list = model.generate(text=text, language="de", voice_clone_prompt=vp, speed=speed, num_step=steps)
     wav = audio_list[0].detach().cpu().float().numpy().squeeze()
@@ -100,27 +107,65 @@ for idx, b in enumerate(beats):
         ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(clean_wav)], text=True
     ).strip())
 
+    # Fix #2: Echte Wort-Level-Timestamps via faster-whisper (Fallback: proportional nach Wortzahl)
     raw_chunks = b.get("chunks") or [[text, text.split()[0] if text else ""]]
-    speak_dur = max(0.5, dur - pause)
-    n = max(1, len(raw_chunks))
+    speak_dur = max(0.4, dur - pause)
     chunks = []
-    for ci, pair in enumerate(raw_chunks):
-        ct = pair[0] if isinstance(pair, list) and len(pair) > 0 else str(pair)
-        ch = pair[1] if isinstance(pair, list) and len(pair) > 1 else ""
-        chunks.append({
-            "start": round(cursor_sec + (ci / n) * speak_dur, 3),
-            "end": round(cursor_sec + ((ci + 1) / n) * speak_dur, 3),
-            "text": ct.replace(" —", "").strip(),
-            "highlight": ch,
-        })
+    words_ts = []
+    if w_model is not None:
+        try:
+            segs, _ = w_model.transcribe(str(clean_wav), language="de", word_timestamps=True)
+            for seg in segs:
+                for w in (seg.words or []):
+                    words_ts.append((float(w.start), float(w.end), w.word.strip()))
+        except Exception:
+            words_ts = []
+
+    if words_ts and len(words_ts) >= len(raw_chunks):
+        total_w = len(words_ts)
+        chunk_w_counts = [max(1, len((p[0] if isinstance(p, list) else str(p)).split())) for p in raw_chunks]
+        sum_cw = sum(chunk_w_counts)
+        w_cursor = 0
+        for ci, pair in enumerate(raw_chunks):
+            ct = pair[0] if isinstance(pair, list) and len(pair) > 0 else str(pair)
+            ch = pair[1] if isinstance(pair, list) and len(pair) > 1 else ""
+            take = max(1, round((chunk_w_counts[ci] / sum_cw) * total_w))
+            end_idx = total_w - 1 if ci == len(raw_chunks) - 1 else min(total_w - 1, w_cursor + take - 1)
+            c_start = words_ts[min(w_cursor, total_w - 1)][0]
+            c_end = words_ts[end_idx][1]
+            w_cursor = min(total_w - 1, end_idx + 1)
+            chunks.append({
+                "start": round(cursor_sec + c_start, 3),
+                "end": round(cursor_sec + max(c_start + 0.25, c_end), 3),
+                "text": ct.replace(" —", "").strip(),
+                "highlight": ch,
+            })
+    else:
+        chunk_w_counts = [max(1, len((p[0] if isinstance(p, list) else str(p)).split())) for p in raw_chunks]
+        sum_cw = sum(chunk_w_counts)
+        acc = 0.0
+        for ci, pair in enumerate(raw_chunks):
+            ct = pair[0] if isinstance(pair, list) and len(pair) > 0 else str(pair)
+            ch = pair[1] if isinstance(pair, list) and len(pair) > 1 else ""
+            span = (chunk_w_counts[ci] / sum_cw) * speak_dur
+            chunks.append({
+                "start": round(cursor_sec + acc, 3),
+                "end": round(cursor_sec + acc + span, 3),
+                "text": ct.replace(" —", "").strip(),
+                "highlight": ch,
+            })
+            acc += span
 
     sf_idx = round(cursor_sec * FPS)
     ef_idx = round((cursor_sec + dur) * FPS)
     vis = visuals_by_id.get(bid, {})
+    asset_name = vis.get("asset", "")
+    img_rel = f"visuals/{ep_id}/{asset_name}" if asset_name and (root / "public" / "visuals" / ep_id / asset_name).exists() else ""
     timeline_beats.append({
         "id": bid,
         "role": b.get("role", f"Beat {idx+1}"),
-        "overlayShort": vis.get("overlay_short") or (chunks[0]["text"] if chunks else ""),
+        "overlayShort": vis.get("overlay_short") or "",
+        "image": img_rel,
         "startSec": round(cursor_sec, 3),
         "durationSec": round(dur, 3),
         "startFrame": sf_idx,
@@ -186,7 +231,9 @@ def main():
     qa_proc = run(["python3", "scripts/qa_video_critic.py", str(out_mp4), "--beats-json", str(beats_json)], check=False)
 
     cdn_url = f"https://<YOUR_CDN_DOMAIN>/social-media/{out_mp4.name}"
-    if not args.skip_upload:
+    if qa_proc.returncode != 0:
+        print(f"[QA_GATE_BLOCKED] QA fehlgeschlagen (rc={qa_proc.returncode}) — POSTEN-JETZT/aktuell.mp4 wird NICHT überschrieben!", flush=True)
+    elif not args.skip_upload:
         print("=== [6/6] Upload CDN + iCloud POSTEN-JETZT ===", flush=True)
         run(["scp", str(out_mp4), f"root@<YOUR_SERVER_IP>:/opt/matrix-gateway/social-media/{out_mp4.name}"])
         run(["ssh", "-o", "BatchMode=yes", "root@<YOUR_SERVER_IP>", f"chmod a+r /opt/matrix-gateway/social-media/{out_mp4.name}"])

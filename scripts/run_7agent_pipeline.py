@@ -70,10 +70,18 @@ def get_top_outliers_context() -> str:
     if not DB_PATH.exists():
         return read_safe(ROOT / "viral_motion_playbook.md", 5000)
     conn = sqlite3.connect(DB_PATH)
-    rows = conn.execute(
-        "SELECT channel, title, views, outlier_score, hook_type, hook_visual, share_trigger, conrad_ki_angle "
-        "FROM viral_videos ORDER BY outlier_score DESC, views DESC LIMIT 12"
-    ).fetchall()
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(viral_videos)").fetchall()}
+    if "mass_appeal_score" in cols and "used_at" in cols:
+        rows = conn.execute(
+            "SELECT channel, title, views, outlier_score, hook_type, hook_visual, share_trigger, conrad_ki_angle "
+            "FROM viral_videos WHERE used_at IS NULL AND (mass_appeal_score IS NULL OR mass_appeal_score >= 7.5) "
+            "ORDER BY outlier_score DESC, views DESC LIMIT 12"
+        ).fetchall()
+    else:
+        rows = conn.execute(
+            "SELECT channel, title, views, outlier_score, hook_type, hook_visual, share_trigger, conrad_ki_angle "
+            "FROM viral_videos ORDER BY outlier_score DESC, views DESC LIMIT 12"
+        ).fetchall()
     conn.close()
     if not rows:
         return read_safe(ROOT / "viral_motion_playbook.md", 5000)
@@ -84,17 +92,19 @@ def get_top_outliers_context() -> str:
 
 
 def agent_1_researcher(topic_hint: str | None) -> dict:
-    print("[Agent 1 — Trend & Outlier Researcher] Analysiert DB + Metriken + Breite-Masse- & Anti-Einheitsbrei-Filter...", flush=True)
+    print("[Agent 1 — Trend & Outlier Researcher] Analysiert DB + Metriken + Self-Improvement-Briefing...", flush=True)
     outliers = get_top_outliers_context()
     metrics = read_safe(ROOT / "metrics_log.csv", 2000)
     learnings = read_safe(ROOT / "learnings.md", 3500)
+    next_brief = read_safe(ROOT / "next_video_briefing.md", 2500)
     prompt = (
-        f"Du bist Agent 1 (Trend & Outlier Researcher) für Conrad KI (deutscher Faceless-KI-Kanal, Ziel: Ausbruch über 200er-Pool Richtung 10k Follower).\n"
+        f"Du bist Agent 1 (Trend & Outlier Researcher) für Conrad KI (deutscher Faceless-KI-Kanal, Ziel: Ausbruch über 200er-Pool Richtung 10k Follower + KMU-Leads).\n"
         f"{'Themen-Vorgabe: ' + topic_hint if topic_hint else 'Wähle das EINE stärkste, noch nicht produzierte Thema aus den Viral-Outliers!'}\n\n"
-        f"KRITISCHE ERKENNTNIS (NICHT IGNORIEREN!):\n"
-        f"- Reine B2B-/DSGVO-/Chef-Warnungen interessierten im 200er-Test-Pool nur 3 % -> 97 % wischen bei 0:01 weg!\n"
-        f"- VERBOTEN: generischer KI-Einheitsbrei ('ChatGPT-Fehler', 'KI ersetzt Jobs', allgemeine DSGVO-Belehrung, die man schon 100x gesehen hat).\n"
-        f"- PFLICHT: Das Thema MUSS für **8 von 10 normalen Menschen** (Berufstätige, Alltag, Geld, Zeit, geheime KI-Tricks, konkrete Prompts/Workflows zum sofort Nachmachen) sofort spannend sein UND einen **echten Speicher-Grund (Bookmark/Save)** liefern!\n\n"
+        f"SELF-IMPROVEMENT BRIEFING (aus letzter Auswertung — ZWINGEND BEACHTEN!):\n{next_brief}\n\n"
+        f"KRITISCHE POSITIONIERUNGS-SCHNITTMEGE (NICHT IGNORIEREN!):\n"
+        f"- Reine DSGVO-Belehrungen interessieren nur 3 % -> 97 % wischen weg. Reine iPhone-Spielereien bringen aber 0 KMU-Leads.\n"
+        f"- VERBOTEN: generischer KI-Einheitsbrei, den man schon 100x gesehen hat.\n"
+        f"- PFLICHT-SCHNITTMEGE: **Büro-/Geld-/Zeit-/KI-Alltagsschmerz, der Angestellte UND Geschäftsführer sofort triggert** (E-Mails, Rechnungen, Excel, Angebote, Steuern, konkrete KI-Workflows zum sofort Nachmachen) + **echter 10-Sekunden-Speicher-Wert**!\n\n"
         f"TOP VIRAL OUTLIERS:\n{outliers}\n\n"
         f"UNSERE LETZTEN METRIKEN:\n{metrics}\n\n"
         f"UNSERE FESTEN LEARNINGS:\n{learnings}\n\n"
@@ -174,15 +184,17 @@ def agent_4_independent_critic(script: dict) -> dict:
 
 
 def agent_5_visual_director(briefing: dict, hooks: dict, script: dict) -> dict:
-    print("[Agent 5 — Visual & Motion Director] Erstellt 100% einzigartiges Storyboard + 4 Nano-Banana Prompts...", flush=True)
+    print("[Agent 5 — Visual & Motion Director] Erstellt 7-Beat-Storyboard mit exakten beat_ids + 4 Nano-Banana Prompts...", flush=True)
+    beat_ids = [b.get("id") for b in script.get("beats", [])]
     prompt = (
         "Du bist Agent 5 (Visual & Motion Director · Style A2 Dark-Glow Spotlight · taste-skill · 0 AI-Slop · 0 Recycling).\n"
-        "Farb-Tokens: #0a120c Obsidian, #16291a Deep Forest, #c8531a Terracotta (einziger Akzent!), #fbfaf8 Warm Paper, #22c55e nur für OK.\n"
-        "Schrift: durchgehend DM Sans. Untertitel: bottom 750px mit weicher Dark-Scrim-Pill. Beat 6 startet mit 2-Frame-Flash.\n"
+        "Farb-Tokens: #0a120c Obsidian, #16291a Deep Forest, #c8531a Terracotta (einziger Akzent!), #fbfaf8 Warm Paper.\n"
+        "Schrift: durchgehend DM Sans. Untertitel: bottom 815px (sauberer Drop-Shadow, KEINE schwarze Box!). Mittlerer Beat startet mit 2-Frame-Flash.\n"
+        f"PFLICHT: Nutze EXAKT diese {len(beat_ids)} beat_ids aus dem Skript: {json.dumps(beat_ids)} — KEINE abweichenden IDs, KEINE Text-Dopplung mit den Untertiteln!\n"
         "Erstelle für dieses Skript:\n"
         "1. **4 brandneue, 100% einzigartige englische Nano-Banana Image-Prompts** (9:16 vertical, dark obsidian/forest shadows, terracotta rim light, "
         "clean dark space top 25% & bottom 35%, STRICTLY NO text/letters/watermarks).\n"
-        "2. **10-Beat Visual-Storyboard** (welches Bild/Diagramm/Counter/Motion pro Beat, harte Schnitte, null Text-Dopplung mit Untertiteln).\n\n"
+        f"2. **{len(beat_ids)}-Beat Visual-Storyboard** (exakt 1 Eintrag pro beat_id, max. 2-3 Punch-Wörter als overlay_short, NIE identisch mit den Untertiteln!).\n\n"
         f"BRIEFING: {briefing.get('topic_title')}\n"
         f"FRAME 0 IDEE: {hooks.get('winner_frame0')}\n"
         f"SKRIPT:\n{json.dumps(script, ensure_ascii=False)}\n\n"
@@ -193,13 +205,13 @@ def agent_5_visual_director(briefing: dict, hooks: dict, script: dict) -> dict:
 
 
 def agent_7_distribution_copy(briefing: dict, script: dict) -> dict:
-    print("[Agent 7 — Distribution & Copy Agent] Erstellt IG/TikTok/YT Texte + Pinned Comment...", flush=True)
+    print("[Agent 7 — Distribution & Copy Agent] Erstellt IG/TikTok/YT Texte + Keyword-CTA Pinned Comment...", flush=True)
     prompt = (
-        "Du bist Agent 7 (Distribution Agent für Conrad KI). Erstelle plattform-spezifische deutsche Texte (0 KI-Sprech, alle Regeln aus social-media-basics.md):\n"
-        "- Instagram (@conradki2026): Hook-Zeile + 2 Sätze Mehrwert + EXAKT 5 deutsche Hashtags (kein Marken-Tag).\n"
-        "- TikTok (@conrad.ki): Ultraknapp + 4 deutsche Hashtags (nie #fyp/#viral).\n"
+        "Du bist Agent 7 (Distribution Agent für Conrad KI). Erstelle plattform-spezifische deutsche Texte (0 KI-Sprech):\n"
+        "- Instagram (@conradki2026): Hook-Zeile + 2 Sätze Mehrwert + Keyword-CTA ('Kommentier CHECK/WORKFLOW für die Vorlage') + EXAKT 5 deutsche Hashtags.\n"
+        "- TikTok (@conrad.ki): Ultraknapp + Keyword- oder Streit-Frage + 4 deutsche Hashtags (nie #fyp/#viral).\n"
         "- YouTube Shorts (@conradki): Titel = Hook + #shorts, Beschreibung + 3 deutsche Tags.\n"
-        "- Pinned Comment: Die EINE klare Frage aus Beat 10.\n\n"
+        "- Pinned Comment: Exakter Keyword-Leadmagnet oder Streit-Frage aus dem letzten Beat.\n\n"
         f"BRIEFING: {json.dumps(briefing, ensure_ascii=False)}\n"
         f"LETZTER BEAT: {json.dumps(script.get('beats', [])[-1:] if isinstance(script.get('beats'), list) else [], ensure_ascii=False)}\n\n"
         'Antworte NUR als valides JSON: {"instagram": "...", "tiktok": "...", "youtube_title": "...", "youtube_desc": "...", "pinned_comment": "..."}'

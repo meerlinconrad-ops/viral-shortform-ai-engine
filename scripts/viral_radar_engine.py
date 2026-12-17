@@ -88,6 +88,8 @@ def init_db() -> sqlite3.Connection:
         ("comment_bait", "TEXT"),
         ("mass_appeal_score", "REAL"),
         ("sound_design", "TEXT"),
+        ("upload_date", "TEXT"),
+        ("used_at", "TEXT"),
     ]:
         if col not in existing_cols:
             conn.execute(f"ALTER TABLE viral_videos ADD COLUMN {col} {ctype}")
@@ -198,10 +200,29 @@ def scan_breaking_trends() -> list[dict]:
     return found[:12]
 
 
-def download_and_sheet(url: str, slug: str) -> tuple[Path, float]:
+def download_and_sheet(url: str, slug: str) -> tuple[Path, float, int, str, str]:
     tmp_mp4 = REEL_DIR / f"{slug}.mp4"
+    tmp_wav = REEL_DIR / f"{slug}_12s.wav"
     sheet = REEL_DIR / f"{slug}.sheet.jpg"
+    real_views = 0
+    upload_date = ""
+    transcript_12s = ""
     try:
+        # Echte View-Zahlen & Upload-Datum direkt holen (löst 0-Views-Bug bei --flat-playlist!)
+        try:
+            meta_raw = subprocess.check_output(
+                ["yt-dlp", "--no-warnings", "--skip-download", "--print", "%(view_count)s\t%(upload_date)s", url],
+                text=True,
+                timeout=30,
+            ).strip().splitlines()[0]
+            mp = meta_raw.split("\t")
+            if len(mp) >= 1 and mp[0].isdigit():
+                real_views = int(mp[0])
+            if len(mp) >= 2:
+                upload_date = mp[1].strip()
+        except Exception:
+            pass
+
         subprocess.run(
             [
                 "yt-dlp", "-q", "--no-warnings",
@@ -223,6 +244,19 @@ def download_and_sheet(url: str, slug: str) -> tuple[Path, float]:
                 timeout=20,
             ).strip()
         )
+        # Erste 12 Sekunden Audio extrahieren & lokal mit mlx_whisper transkribieren (echter 0-3s Hook!)
+        try:
+            subprocess.run(
+                ["ffmpeg", "-y", "-v", "error", "-i", str(tmp_mp4), "-t", "12", "-ar", "16000", "-ac", "1", str(tmp_wav)],
+                check=True,
+                timeout=20,
+            )
+            import mlx_whisper
+            t_res = mlx_whisper.transcribe(str(tmp_wav), path_or_hf_repo="mlx-community/whisper-small-mlx")
+            transcript_12s = (t_res.get("text") or "").strip()[:320]
+        except Exception:
+            transcript_12s = ""
+
         fps_val = max(0.15, min(1.0, 12.0 / max(dur, 1.0)))
         subprocess.run(
             [
@@ -233,31 +267,35 @@ def download_and_sheet(url: str, slug: str) -> tuple[Path, float]:
             check=True,
             timeout=45,
         )
-        return sheet, round(dur, 1)
+        return sheet, round(dur, 1), real_views, upload_date, transcript_12s
     finally:
         if tmp_mp4.exists():
             tmp_mp4.unlink(missing_ok=True)
+        if tmp_wav.exists():
+            tmp_wav.unlink(missing_ok=True)
 
 
-def analyze_structured(sheet: Path, item: dict, dur: float) -> dict:
+def analyze_structured(sheet: Path, item: dict, dur: float, transcript_12s: str = "") -> dict:
     b64 = base64.b64encode(sheet.read_bytes()).decode("ascii")
+    trans_block = f"ECHTES TRANSKRIPT (erste 12 Sekunden): \"{transcript_12s}\"\n" if transcript_12s else ""
     prompt = (
         f"Analysiere dieses 4x3 Contact-Sheet des viralen Outlier-Videos '{item['title']}' "
         f"von @{item['channel']} ({item['views']} Views, Outlier {item['outlier_score']}x, {dur}s).\n"
+        f"{trans_block}"
         "Antworte AUSSCHLIESSLICH als valides JSON-Objekt auf Deutsch mit exakt diesen Schlüsseln:\n"
         '{"hook_type": "z.B. Hack/Paradox/Zahl/Beweis/Streit", '
         '"hook_visual": "konkrete Szene in Frame 0-1", '
-        '"spoken_hook_0_3s": "vermuteter 0-3s Eröffnungssatz / Text-Hook auf dem Screen", '
+        '"spoken_hook_0_3s": "echter 0-3s Eröffnungssatz aus Transkript/Screen (nicht erfinden!)", '
         '"pacing_sec": 2.2, '
         '"colors": "dominante Farben + Akzent", '
         '"iconography": "Figuren, Icons, UI, Objekte", '
         '"typo_style": "Position, Größe, Kontrast, Wortzahl", '
-        '"sound_design": "visuell ablesbares Tempo, Schnittrhythmus, Musik-/SFX-Charakter", '
+        '"sound_design": "visuell ablesbares Tempo & Schnittrhythmus", '
         '"save_trigger": "warum normale Leute dieses Video als Bookmark speichern", '
         '"comment_bait": "welcher Streitpunkt oder welche Frage Kommentare auslöst", '
         '"mass_appeal_score": 8.5, '
         '"share_trigger": "warum Leute es weiterschicken", '
-        '"conrad_ki_angle": "1 konkretes deutsches 25s-Breite-Masse-Video-Konzept (8/10 Leute!) + erster Satz"}'
+        '"conrad_ki_angle": "1 konkretes deutsches 25s-Video-Konzept in der Schnittmenge BREITE MASSE + KI/GELD/ZEIT/ARBEIT (KEINE fremden Themen wie Schokolade!) + erster Satz"}'
     )
     raw = qwen_chat(
         [{"role": "user", "content": [
@@ -357,16 +395,20 @@ def run_forever():
                 continue
             print(f"[{datetime.now().strftime('%H:%M:%S')}] OUTLIER {item['outlier_score']}x | @{item['channel']} | {item['views']} Views | {item['title'][:45]}", flush=True)
             try:
-                sheet, dur = download_and_sheet(item["url"], f"rad_{item['id']}")
-                res = analyze_structured(sheet, item, dur)
+                sheet, dur, real_views, upload_date, transcript_12s = download_and_sheet(item["url"], f"rad_{item['id']}")
+                if real_views > 0:
+                    item["views"] = real_views
+                    if item["median"] > 1:
+                        item["outlier_score"] = round(real_views / max(item["median"], 1), 2)
+                res = analyze_structured(sheet, item, dur, transcript_12s)
                 conn.execute(
                     """
                     INSERT OR REPLACE INTO viral_videos
                     (video_id, url, channel, title, views, channel_median, outlier_score, duration_sec,
                      source_type, hook_type, hook_visual, pacing_sec, colors, iconography, typo_style,
                      share_trigger, conrad_ki_angle, raw_analysis, analyzed_at,
-                     spoken_hook_0_3s, save_trigger, comment_bait, mass_appeal_score, sound_design)
-                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                     spoken_hook_0_3s, save_trigger, comment_bait, mass_appeal_score, sound_design, upload_date)
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                     """,
                     (
                         item["id"], item["url"], item["channel"], item["title"], item["views"],
@@ -375,7 +417,7 @@ def run_forever():
                         res["iconography"], res["typo_style"], res["share_trigger"],
                         res["conrad_ki_angle"], res["raw"], datetime.now().isoformat(),
                         res["spoken_hook_0_3s"], res["save_trigger"], res["comment_bait"],
-                        res["mass_appeal_score"], res["sound_design"],
+                        res["mass_appeal_score"], res["sound_design"], upload_date,
                     ),
                 )
                 conn.commit()
